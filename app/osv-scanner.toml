@@ -1,0 +1,9 @@
+# Triaged Dart and Flutter vulnerabilities for app/pubspec.lock.
+# osv-scanner loads this file. Each entry needs an id and a reason.
+# A vulnerability with a published fix fails CI unless it is listed here.
+# A vulnerability with no fix yet is reported and does not fail CI.
+
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# reason = "Why this is accepted, and when it will be revisited."
+# effectiveUntil = 2026-12-31

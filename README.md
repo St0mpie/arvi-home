@@ -9,7 +9,7 @@ This branch is the foundation: a Go API, Postgres 16 with pgvector, and a Flutte
 ## Requirements
 
 - Docker with Compose v2
-- Go 1.26
+- Go 1.26.12
 - Flutter stable (the app shell). The API can be run without Flutter.
 
 ## Run it locally
