@@ -1,0 +1,66 @@
+# Local development only. Passwords here are placeholders for a laptop
+# database, not production credentials. Copy .env.example to .env to override.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-arvi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+      POSTGRES_DB: ${POSTGRES_DB:-arvi_home}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-arvi} -d ${POSTGRES_DB:-arvi_home}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  minio:
+    # minio/minio on Docker Hub is not anonymously pullable. This is the
+    # public Bitnami legacy image of MinIO (app version 2025.5.24).
+    image: bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-arvi}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-local-dev-only}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/bitnami/minio/data
+
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER:-arvi}:${POSTGRES_PASSWORD:-local-dev-only}@db:5432/${POSTGRES_DB:-arvi_home}?sslmode=disable
+      DATABASE_URL: postgres://arvi_home_api:${API_DB_PASSWORD:-local-dev-only}@db:5432/${POSTGRES_DB:-arvi_home}?sslmode=disable
+      API_DB_PASSWORD: ${API_DB_PASSWORD:-local-dev-only}
+      HTTP_ADDR: ":8080"
+      MIGRATIONS_DIR: /db/migrations
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "/arvi-home-api", "healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  db_data:
+  minio_data:

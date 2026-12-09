@@ -1,0 +1,11 @@
+title = "Arvi Home"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local laptop placeholders in the example env and compose file"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)docker-compose\.yml$''',
+]
