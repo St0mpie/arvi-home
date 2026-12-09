@@ -1,0 +1,22 @@
+flowchart LR
+  CORE["Core<br/>household, adults, kids by name,<br/>permissions, feature flags"]
+  CHAT["Chat and memory<br/>conversations, facts, AI actions"]
+  FOOD["Food reference and diet<br/>ingredients, products,<br/>allergens, diet rules"]
+  MEALS["Recipes and meal plans"]
+  PANTRY["Pantry<br/>stock ledger, monthly check"]
+  PHOTO["Photo stock-taking<br/>review list, never auto-save"]
+  SHOP["Shopping lists<br/>AllergenGuard, mark bought"]
+  SLIPS["Slips (Drop 2)"]
+  BUDGET["Budget (Drop 2, optional,<br/>owners only by default)"]
+  CORE --> CHAT
+  CORE --> FOOD
+  FOOD --> MEALS
+  FOOD --> SHOP
+  MEALS --> SHOP
+  MEALS -. "auto-deduct" .-> PANTRY
+  PHOTO -. "initial stock, monthly diff" .-> PANTRY
+  PANTRY -. "minus stock, running low" .-> SHOP
+  SHOP -. "mark bought restocks" .-> PANTRY
+  SLIPS -. "adds stock" .-> PANTRY
+  SLIPS -. "grocery actuals" .-> BUDGET
+  BUDGET -. "cost cap" .-> MEALS

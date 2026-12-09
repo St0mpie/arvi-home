@@ -1,0 +1,115 @@
+erDiagram
+    app_user {
+        uuid id PK
+        text auth_subject
+        text email
+        text phone
+        text display_name
+        text locale
+        timestamptz last_login_at
+    }
+    household {
+        uuid id PK
+        text name
+        text timezone
+        text currency
+        int budget_month_start_day
+        enum plan
+        uuid primary_owner_member_id FK
+        text privacy_notice_version
+    }
+    member {
+        uuid id PK
+        uuid household_id FK
+        uuid user_id FK
+        text display_name
+        enum role
+        bool is_primary_owner
+        bool eats_at_home
+        numeric default_portion_factor
+        text avatar_colour
+        enum status
+    }
+    invite {
+        uuid id PK
+        uuid household_id FK
+        uuid member_id FK
+        uuid invited_by FK
+        bytea token_hash
+        text sent_to
+        timestamptz expires_at
+        timestamptz accepted_at
+        timestamptz revoked_at
+    }
+    feature {
+        text code PK
+        text name
+        int phase
+        int drop
+        bool can_disable
+        bool default_enabled
+        bool sensitive
+        bool available
+        array depends_on
+    }
+    household_feature {
+        uuid household_id FK
+        text feature_code FK
+        bool enabled
+        uuid changed_by FK
+        timestamptz changed_at
+    }
+    role_default_permission {
+        enum role
+        text feature_code FK
+        enum level
+    }
+    member_permission {
+        uuid member_id FK
+        text feature_code FK
+        enum level
+        uuid granted_by FK
+        timestamptz granted_at
+    }
+    consent_record {
+        uuid id PK
+        uuid household_id FK
+        uuid subject_member_id FK
+        uuid given_by_member_id FK
+        enum purpose
+        text notice_version
+        timestamptz given_at
+        timestamptz withdrawn_at
+    }
+    audit_log {
+        bigint id PK
+        uuid household_id FK
+        uuid actor_member_id FK
+        enum via
+        text action
+        text entity
+        uuid entity_id
+        jsonb before_json
+        jsonb after_json
+        timestamptz at
+    }
+    member |o--o{ household : "primary_owner_member_id"
+    member |o--o{ household : "archived_at"
+    household ||--o{ member : "household_id"
+    app_user |o--o{ member : "user_id"
+    member |o--o{ member : "archived_at"
+    household ||--o{ invite : "household_id"
+    member ||--o{ invite : "member_id"
+    member ||--o{ invite : "invited_by"
+    household ||--o{ household_feature : "household_id"
+    feature ||--o{ household_feature : "feature_code"
+    member ||--o{ household_feature : "changed_by"
+    feature ||--o{ role_default_permission : "feature_code"
+    member ||--o{ member_permission : "member_id"
+    feature ||--o{ member_permission : "feature_code"
+    member ||--o{ member_permission : "granted_by"
+    household ||--o{ consent_record : "household_id"
+    member ||--o{ consent_record : "subject_member_id"
+    member ||--o{ consent_record : "given_by_member_id"
+    household ||--o{ audit_log : "household_id"
+    member |o--o{ audit_log : "actor_member_id"

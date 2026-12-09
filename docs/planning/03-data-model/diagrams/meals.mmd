@@ -1,0 +1,76 @@
+erDiagram
+    recipe {
+        uuid id PK
+        uuid household_id FK
+        text name
+        text steps_md
+        int servings
+        int prep_minutes
+        int cook_minutes
+        array tags
+        enum source
+        bool validated_ingredients
+        uuid created_by FK
+    }
+    recipe_ingredient {
+        uuid id PK
+        uuid recipe_id FK
+        uuid ingredient_id FK
+        uuid product_id FK
+        numeric qty
+        enum unit
+        bool optional
+        text note
+    }
+    meal_plan_settings {
+        uuid household_id PK, FK
+        array meals_to_plan
+        int max_cook_minutes_weekday
+        int repeat_after_days
+        jsonb fixed_slots_json
+        array leftover_nights
+        bool use_budget_cap
+    }
+    meal_plan {
+        uuid id PK
+        uuid household_id FK
+        date period_start
+        date period_end
+        enum status
+        int version
+        timestamptz validated_at
+        jsonb validation_report_json
+        text rules_hash
+        uuid generated_by FK
+    }
+    meal_slot {
+        uuid id PK
+        uuid household_id FK
+        uuid meal_plan_id FK
+        date date
+        enum slot
+        uuid recipe_id FK
+        bool locked
+        enum status
+        uuid cooked_confirmed_by FK
+        timestamptz cooked_at
+    }
+    meal_slot_member {
+        uuid meal_slot_id FK
+        uuid member_id FK
+        numeric portion_factor
+        uuid swap_recipe_id FK
+        text note
+    }
+    member |o--o{ recipe : "created_by"
+    member |o--o{ recipe : "archived_at"
+    recipe ||--o{ recipe_ingredient : "recipe_id"
+    ingredient ||--o{ recipe_ingredient : "ingredient_id"
+    product |o--o{ recipe_ingredient : "product_id"
+    member |o--o{ meal_plan : "generated_by"
+    meal_plan ||--o{ meal_slot : "meal_plan_id"
+    recipe |o--o{ meal_slot : "recipe_id"
+    member |o--o{ meal_slot : "cooked_confirmed_by"
+    meal_slot ||--o{ meal_slot_member : "meal_slot_id"
+    member ||--o{ meal_slot_member : "member_id"
+    recipe |o--o{ meal_slot_member : "swap_recipe_id"

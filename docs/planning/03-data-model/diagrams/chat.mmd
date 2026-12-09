@@ -1,0 +1,100 @@
+erDiagram
+    conversation {
+        uuid id PK
+        uuid household_id FK
+        uuid member_id FK
+        text title
+    }
+    message {
+        uuid id PK
+        uuid household_id FK
+        uuid conversation_id FK
+        enum author
+        uuid member_id FK
+        enum channel
+        text text
+        jsonb cards_json
+        jsonb tool_calls_json
+        int tokens_in
+        int tokens_out
+    }
+    memory_fact {
+        uuid id PK
+        uuid household_id FK
+        text feature_code FK
+        uuid subject_member_id FK
+        text kind
+        text text
+        jsonb value_json
+        uuid source_message_id FK
+        uuid confirmed_by FK
+        vector embedding
+        uuid superseded_by FK
+    }
+    ai_action {
+        uuid id PK
+        uuid household_id FK
+        uuid conversation_id FK
+        uuid proposed_for_member_id FK
+        text tool
+        text feature_code FK
+        jsonb args_json
+        jsonb preview_json
+        enum status
+        uuid decided_by FK
+        timestamptz decided_at
+        timestamptz expires_at
+    }
+    ai_usage_daily {
+        uuid household_id FK
+        date day
+        text model
+        int calls
+        bigint tokens_in
+        bigint tokens_out
+        int audio_seconds
+        bigint cost_microcents
+    }
+    device {
+        uuid id PK
+        uuid member_id FK
+        enum platform
+        text push_token
+        timestamptz last_seen_at
+    }
+    notification {
+        uuid id PK
+        uuid household_id FK
+        uuid member_id FK
+        text kind
+        text feature_code FK
+        text title
+        text body
+        timestamptz sent_at
+        timestamptz read_at
+    }
+    reminder_schedule {
+        uuid id PK
+        uuid household_id FK
+        enum kind
+        text rrule
+        array recipient_member_ids
+        timestamptz next_run_at
+        bool enabled
+    }
+    member ||--o{ conversation : "member_id"
+    member |o--o{ conversation : "archived_at"
+    conversation ||--o{ message : "conversation_id"
+    member |o--o{ message : "member_id"
+    feature ||--o{ memory_fact : "feature_code"
+    member |o--o{ memory_fact : "subject_member_id"
+    message |o--o{ memory_fact : "source_message_id"
+    member |o--o{ memory_fact : "confirmed_by"
+    memory_fact |o--o{ memory_fact : "superseded_by"
+    conversation ||--o{ ai_action : "conversation_id"
+    member ||--o{ ai_action : "proposed_for_member_id"
+    feature ||--o{ ai_action : "feature_code"
+    member |o--o{ ai_action : "decided_by"
+    member ||--o{ device : "member_id"
+    member ||--o{ notification : "member_id"
+    feature ||--o{ notification : "feature_code"

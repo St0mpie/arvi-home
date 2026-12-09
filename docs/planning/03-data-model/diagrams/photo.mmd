@@ -1,0 +1,71 @@
+erDiagram
+    stock_photo_session {
+        uuid id PK
+        uuid household_id FK
+        enum purpose
+        array places
+        uuid stock_check_id FK
+        enum status
+        uuid started_by FK
+        int photo_count
+        int items_detected
+        int items_confirmed
+        text model
+        int tokens_in
+        int tokens_out
+        bigint cost_microcents
+        timestamptz images_deleted_at
+        uuid saved_by FK
+        timestamptz saved_at
+    }
+    stock_photo {
+        uuid id PK
+        uuid household_id FK
+        uuid session_id FK
+        enum place
+        text area_label
+        text file_key
+        text sha256
+        enum quality
+        enum status
+        timestamptz delete_after
+        timestamptz deleted_at
+    }
+    stock_photo_item {
+        uuid id PK
+        uuid household_id FK
+        uuid session_id FK
+        uuid photo_id FK
+        text raw_name
+        text size_text
+        enum category
+        numeric est_qty
+        enum unit
+        enum qty_basis
+        numeric confidence
+        array flags
+        uuid matched_product_id FK
+        enum match_method
+        enum allergen_status
+        array allergen_warning
+        enum place
+        enum diff_kind
+        numeric expected_qty
+        enum status
+        text final_name
+        numeric final_qty
+        enum final_unit
+        uuid decided_by FK
+        timestamptz decided_at
+        uuid pantry_item_id FK
+        bigint stock_movement_id
+    }
+    stock_check |o--o{ stock_photo_session : "stock_check_id"
+    member ||--o{ stock_photo_session : "started_by"
+    member |o--o{ stock_photo_session : "saved_by"
+    stock_photo_session ||--o{ stock_photo : "session_id"
+    stock_photo_session ||--o{ stock_photo_item : "session_id"
+    stock_photo |o--o{ stock_photo_item : "photo_id"
+    product |o--o{ stock_photo_item : "matched_product_id"
+    member |o--o{ stock_photo_item : "decided_by"
+    pantry_item |o--o{ stock_photo_item : "pantry_item_id"
