@@ -25,7 +25,6 @@ func New(log *slog.Logger, db Pinger) http.Handler {
 	}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
 	r.Use(middleware.Recoverer)
 	r.Use(requestLog(log))
 	r.Get("/healthz", healthz(db))
