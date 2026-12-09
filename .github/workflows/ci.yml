@@ -148,9 +148,17 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build API image
-        run: docker build -t arvi-home-api:ci .
+        # setup-buildx uses the docker-container driver, which does not load
+        # the result into the local daemon unless --load is set. Trivy then
+        # scans this tag, not a stale or remote image.
+        run: docker build --load -t arvi-home-api:ci .
 
-      # HIGH and CRITICAL findings fail the job only when a fix exists.
+      - name: Confirm the built image is local
+        run: docker image inspect arvi-home-api:ci >/dev/null
+
+          # Policy: only HIGH and CRITICAL vulnerabilities that already have a
+          # fix fail this job. Unfixed findings stay visible in the Trivy log
+          # and do not fail CI, because there is no patched package to take.
       - name: Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -177,7 +185,5 @@ jobs:
           echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  /tmp/osv-scanner_linux_amd64" | sha256sum -c -
           install -m 0755 /tmp/osv-scanner_linux_amd64 /usr/local/bin/osv-scanner
 
-      # Findings are reported and do not fail the workflow.
       - name: Scan pubspec.lock
-        continue-on-error: true
-        run: osv-scanner scan source --lockfile=app/pubspec.lock
+        run: python3 scripts/osv_gate.py

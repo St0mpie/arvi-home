@@ -25,6 +25,11 @@ func New(log *slog.Logger, db Pinger) http.Handler {
 	}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
+	// RealIP is intentionally not used. chi 5.5 deprecates it because it
+	// copies X-Forwarded-For, True-Client-IP, or X-Real-IP onto RemoteAddr
+	// whether or not the edge proxy set them, so a client can spoof the
+	// address. A future rate limiter must use the peer address the edge
+	// proxy records, not this middleware.
 	r.Use(middleware.Recoverer)
 	r.Use(requestLog(log))
 	r.Get("/healthz", healthz(db))

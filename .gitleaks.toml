@@ -3,10 +3,16 @@ title = "Arvi Home"
 [extend]
 useDefault = true
 
-# Only the local placeholder password is ignored. A different secret in
-# .env.example or docker-compose.yml is still reported. Paths are not exempt.
-[allowlist]
-description = "Local development placeholder password"
+# The placeholder is ignored only in the local example env and Compose file.
+# The same string in any other path is still reported, and any other secret
+# in these two files is still reported.
+[[allowlists]]
+description = "Local development placeholder password in example env and compose"
+condition = "AND"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)docker-compose\.yml$''',
+]
 regexTarget = "secret"
 regexes = [
   '''^local-dev-only$''',
