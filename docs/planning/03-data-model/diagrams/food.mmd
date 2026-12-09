@@ -1,0 +1,104 @@
+erDiagram
+    allergen {
+        text code PK
+        text name
+        text parent_code FK
+    }
+    ingredient {
+        uuid id PK
+        uuid household_id FK
+        text name
+        uuid parent_id FK
+        array aliases
+        array food_tags
+        enum allergen_status
+    }
+    ingredient_component {
+        uuid ingredient_id FK
+        uuid component_id FK
+    }
+    ingredient_allergen {
+        uuid ingredient_id FK
+        text allergen_code FK
+        enum presence
+        enum source
+        uuid confirmed_by FK
+        timestamptz confirmed_at
+    }
+    product {
+        uuid id PK
+        uuid household_id FK
+        text name
+        text brand
+        uuid ingredient_id FK
+        enum category
+        enum default_unit
+        numeric pack_size
+        enum pack_unit
+        numeric typical_weight_g
+        int shelf_life_days
+        bool is_food
+        enum allergen_status
+    }
+    product_allergen {
+        uuid product_id FK
+        text allergen_code FK
+        enum presence
+        enum source
+        uuid confirmed_by FK
+        timestamptz confirmed_at
+    }
+    product_alias {
+        uuid id PK
+        uuid household_id FK
+        enum source
+        text store
+        text raw_text
+        uuid product_id FK
+        uuid confirmed_by FK
+    }
+    diet_rule {
+        uuid id PK
+        uuid household_id FK
+        uuid member_id FK
+        enum kind
+        enum target_type
+        text allergen_code FK
+        uuid ingredient_id FK
+        text food_tag
+        enum severity
+        text note
+        uuid created_by FK
+        uuid source_message_id FK
+    }
+    diet_profile {
+        uuid id PK
+        uuid household_id FK
+        uuid member_id FK
+        text type
+        date starts_on
+        date ends_on
+        jsonb rules_json
+        int kcal_target
+    }
+    allergen |o--o{ allergen : "parent_code"
+    ingredient |o--o{ ingredient : "parent_id"
+    ingredient ||--o{ ingredient_component : "ingredient_id"
+    ingredient ||--o{ ingredient_component : "component_id"
+    ingredient ||--o{ ingredient_allergen : "ingredient_id"
+    allergen ||--o{ ingredient_allergen : "allergen_code"
+    member |o--o{ ingredient_allergen : "confirmed_by"
+    ingredient |o--o{ product : "ingredient_id"
+    product ||--o{ product_allergen : "product_id"
+    allergen ||--o{ product_allergen : "allergen_code"
+    member |o--o{ product_allergen : "confirmed_by"
+    product ||--o{ product_alias : "product_id"
+    member |o--o{ product_alias : "confirmed_by"
+    member ||--o{ diet_rule : "member_id"
+    allergen |o--o{ diet_rule : "allergen_code"
+    ingredient |o--o{ diet_rule : "ingredient_id"
+    member ||--o{ diet_rule : "created_by"
+    message |o--o{ diet_rule : "source_message_id"
+    member |o--o{ diet_rule : "archived_at"
+    member ||--o{ diet_profile : "member_id"
+    member |o--o{ diet_profile : "archived_at"

@@ -1,0 +1,38 @@
+erDiagram
+    receipt {
+        uuid id PK
+        uuid household_id FK
+        text store
+        timestamptz purchased_at
+        bigint total_cents
+        bigint vat_cents
+        array file_keys
+        text sha256
+        enum status
+        enum sum_check
+        uuid scanned_by FK
+        text extraction_model
+    }
+    receipt_line {
+        uuid id PK
+        uuid receipt_id FK
+        int line_no
+        text raw_text
+        uuid product_id FK
+        enum match_method
+        numeric qty
+        bigint unit_price_cents
+        bigint line_total_cents
+        bigint discount_cents
+        uuid budget_category_id FK
+        bool add_to_pantry
+        numeric confidence
+        bool needs_review
+        uuid reconciled_list_item_id FK
+        bigint stock_movement_id
+    }
+    member ||--o{ receipt : "scanned_by"
+    receipt ||--o{ receipt_line : "receipt_id"
+    product |o--o{ receipt_line : "product_id"
+    budget_category |o--o{ receipt_line : "budget_category_id"
+    list_item |o--o{ receipt_line : "reconciled_list_item_id"

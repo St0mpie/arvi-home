@@ -1,0 +1,86 @@
+erDiagram
+    shopping_list {
+        uuid id PK
+        uuid household_id FK
+        enum kind
+        date period_start
+        int week_no
+        uuid meal_plan_id FK
+        text store_pref
+        enum status
+        timestamptz generated_at
+        text rules_hash
+    }
+    list_item {
+        uuid id PK
+        uuid household_id FK
+        uuid list_id FK
+        uuid product_id FK
+        text text
+        numeric qty
+        enum unit
+        enum source
+        bigint est_price_cents
+        enum status
+        numeric bought_qty
+        bigint bought_price_cents
+        timestamptz bought_at
+        uuid bought_by FK
+        bigint stock_movement_id
+        uuid added_by FK
+        uuid ticked_by FK
+        timestamptz ticked_at
+        text allergen_checked_hash
+    }
+    list_check_item {
+        uuid id PK
+        uuid list_id FK
+        uuid pantry_item_id FK
+        numeric expected_remaining
+        text reason
+        enum answer
+        uuid answered_by FK
+        uuid resulting_list_item_id FK
+    }
+    blocked_item {
+        uuid id PK
+        uuid household_id FK
+        uuid attempted_by FK
+        enum via
+        uuid list_id FK
+        uuid product_id FK
+        text raw_text
+        enum reason
+        array allergen_codes
+        array member_ids
+        enum resolution
+        timestamptz at
+    }
+    price_point {
+        bigint id PK
+        uuid household_id FK
+        uuid product_id FK
+        enum source
+        text store
+        bigint unit_price_cents
+        numeric pack_size
+        enum pack_unit
+        date observed_on
+        uuid list_item_id FK
+        uuid receipt_line_id
+    }
+    meal_plan |o--o{ shopping_list : "meal_plan_id"
+    shopping_list ||--o{ list_item : "list_id"
+    product |o--o{ list_item : "product_id"
+    member |o--o{ list_item : "bought_by"
+    member |o--o{ list_item : "added_by"
+    member |o--o{ list_item : "ticked_by"
+    shopping_list ||--o{ list_check_item : "list_id"
+    pantry_item ||--o{ list_check_item : "pantry_item_id"
+    member |o--o{ list_check_item : "answered_by"
+    list_item |o--o{ list_check_item : "resulting_list_item_id"
+    member |o--o{ blocked_item : "attempted_by"
+    shopping_list |o--o{ blocked_item : "list_id"
+    product |o--o{ blocked_item : "product_id"
+    product ||--o{ price_point : "product_id"
+    list_item |o--o{ price_point : "list_item_id"

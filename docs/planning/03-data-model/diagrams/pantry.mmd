@@ -1,0 +1,64 @@
+erDiagram
+    pantry_item {
+        uuid id PK
+        uuid household_id FK
+        uuid product_id FK
+        enum place
+        numeric qty_on_hand
+        enum unit
+        numeric low_level
+        bool tracked
+        bool qty_is_estimate
+        enum created_via
+        timestamptz last_checked_at
+        date expires_on
+    }
+    stock_movement {
+        bigint id PK
+        uuid household_id FK
+        uuid pantry_item_id FK
+        enum kind
+        numeric qty_delta
+        text source_type
+        uuid source_id
+        uuid by_member_id FK
+        timestamptz at
+    }
+    stock_check {
+        uuid id PK
+        uuid household_id FK
+        date period_month
+        enum status
+        enum method
+        uuid photo_session_id FK
+        uuid started_by FK
+        timestamptz completed_at
+    }
+    stock_check_line {
+        uuid id PK
+        uuid stock_check_id FK
+        uuid pantry_item_id FK
+        numeric expected_qty
+        numeric counted_qty
+        enum diff_kind
+        uuid stock_photo_item_id FK
+        uuid confirmed_by FK
+    }
+    pantry_settings {
+        uuid household_id PK, FK
+        bool stock_check_enabled
+        int stock_check_day
+        enum auto_deduct
+        bool photo_stock_enabled
+        bool keep_photos_until_review_done
+    }
+    product ||--o{ pantry_item : "product_id"
+    member |o--o{ pantry_item : "archived_at"
+    pantry_item ||--o{ stock_movement : "pantry_item_id"
+    member |o--o{ stock_movement : "by_member_id"
+    stock_photo_session |o--o{ stock_check : "photo_session_id"
+    member ||--o{ stock_check : "started_by"
+    stock_check ||--o{ stock_check_line : "stock_check_id"
+    pantry_item ||--o{ stock_check_line : "pantry_item_id"
+    stock_photo_item |o--o{ stock_check_line : "stock_photo_item_id"
+    member |o--o{ stock_check_line : "confirmed_by"

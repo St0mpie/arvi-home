@@ -1,0 +1,61 @@
+erDiagram
+    budget {
+        uuid id PK
+        uuid household_id FK
+        text name
+        enum source
+        enum status
+    }
+    budget_section {
+        uuid id PK
+        uuid budget_id FK
+        text label
+        enum kind
+        int sort
+    }
+    budget_category {
+        uuid id PK
+        uuid household_id FK
+        uuid section_id FK
+        text label
+        text internal_type
+        uuid earner_member_id FK
+        int sort
+    }
+    budget_allocation {
+        uuid id PK
+        uuid household_id FK
+        uuid category_id FK
+        date month
+        bigint amount_cents
+        uuid set_by FK
+        uuid change_id FK
+    }
+    budget_change {
+        uuid id PK
+        uuid household_id FK
+        uuid budget_id FK
+        uuid proposed_by FK
+        enum via
+        uuid ai_action_id FK
+        jsonb before_json
+        jsonb after_json
+        enum scope
+        uuid confirmed_by FK
+        timestamptz applied_at
+        uuid undoes_change_id FK
+    }
+    member |o--o{ budget : "archived_at"
+    budget ||--o{ budget_section : "budget_id"
+    member |o--o{ budget_section : "archived_at"
+    budget_section ||--o{ budget_category : "section_id"
+    member |o--o{ budget_category : "earner_member_id"
+    member |o--o{ budget_category : "archived_at"
+    budget_category ||--o{ budget_allocation : "category_id"
+    member ||--o{ budget_allocation : "set_by"
+    budget_change |o--o{ budget_allocation : "change_id"
+    budget ||--o{ budget_change : "budget_id"
+    member ||--o{ budget_change : "proposed_by"
+    ai_action |o--o{ budget_change : "ai_action_id"
+    member |o--o{ budget_change : "confirmed_by"
+    budget_change |o--o{ budget_change : "undoes_change_id"
